@@ -1,0 +1,29 @@
+provider: openai
+text_models:
+  capabilities:
+    streaming: { value: supported, source: "https://developers.openai.com/api/docs/guides/streaming-responses", verified_at: 2026-12-26 }
+models:
+  - id: gpt-6.3-astra
+    capabilities:
+      coding: { value: supported, source: "https://developers.openai.com/api/docs/models.md", verified_at: 2026-12-26 }
+  - id: gpt-6.2-astra
+    capabilities:
+      coding: { value: supported, source: "https://developers.openai.com/api/docs/models.md", verified_at: 2026-12-26 }
+  - id: gpt-6.2-sol
+    capabilities:
+      coding: { value: supported, source: "https://developers.openai.com/api/docs/models.md", verified_at: 2026-12-26 }
+  - id: gpt-6-astra
+    capabilities:
+      coding: { value: supported, source: "https://developers.openai.com/api/docs/models.md", verified_at: 2026-12-26 }
+  - id: gpt-6-sol
+    capabilities:
+      coding: { value: supported, source: "https://developers.openai.com/api/docs/models.md", verified_at: 2026-12-26 }
+  - id: gpt-5.5
+    capabilities:
+      coding: { value: supported, source: "https://developers.openai.com/api/docs/models.md", verified_at: 2026-12-26 }
+  - id: gpt-5.4
+    capabilities:
+      coding: { value: supported, source: "https://developers.openai.com/api/docs/models.md", verified_at: 2026-12-26 }
+  - id: gpt-5.4-mini
+    capabilities:
+      coding: { value: supported, source: "https://developers.openai.com/api/docs/models.md", verified_at: 2026-12-26 }

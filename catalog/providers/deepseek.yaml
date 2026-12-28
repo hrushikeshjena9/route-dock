@@ -1,0 +1,38 @@
+# Peak prices do not apply on Chinese public holidays, which these conditions cannot express.
+provider: deepseek
+text_models:
+  capabilities:
+    streaming: { value: supported, source: "https://api-docs.deepseek.com/guides/thinking_mode", verified_at: 2026-12-26 }
+models:
+  - id: deepseek-flash
+    capabilities:
+      tools: { value: supported, source: "https://api-docs.deepseek.com/quick_start/pricing", verified_at: 2026-12-26 }
+    pricing:
+      source: "https://api-docs.deepseek.com/quick_start/pricing"
+      verified_at: 2026-12-26
+      rows:
+        - { component: cache_read, usd: "0.003" }
+        - { component: cache_read, usd: "0.006", when: { utc_days: [1, 2, 3, 4, 5], utc_start: "01:00", utc_end: "04:00" } }
+        - { component: cache_read, usd: "0.006", when: { utc_days: [1, 2, 3, 4, 5], utc_start: "06:00", utc_end: "10:00" } }
+        - { component: input, usd: "0.15" }
+        - { component: input, usd: "0.3", when: { utc_days: [1, 2, 3, 4, 5], utc_start: "01:00", utc_end: "04:00" } }
+        - { component: input, usd: "0.3", when: { utc_days: [1, 2, 3, 4, 5], utc_start: "06:00", utc_end: "10:00" } }
+        - { component: output, usd: "0.6" }
+        - { component: output, usd: "1.2", when: { utc_days: [1, 2, 3, 4, 5], utc_start: "01:00", utc_end: "04:00" } }
+        - { component: output, usd: "1.2", when: { utc_days: [1, 2, 3, 4, 5], utc_start: "06:00", utc_end: "10:00" } }
+  - id: deepseek-v4-pro
+    capabilities:
+      tools: { value: supported, source: "https://api-docs.deepseek.com/quick_start/pricing", verified_at: 2026-12-26 }
+    pricing:
+      source: "https://api-docs.deepseek.com/quick_start/pricing"
+      verified_at: 2026-12-26
+      rows:
+        - { component: cache_read, usd: "0.022" }
+        - { component: cache_read, usd: "0.044", when: { utc_days: [1, 2, 3, 4, 5], utc_start: "01:00", utc_end: "04:00" } }
+        - { component: cache_read, usd: "0.044", when: { utc_days: [1, 2, 3, 4, 5], utc_start: "06:00", utc_end: "10:00" } }
+        - { component: input, usd: "0.66" }
+        - { component: input, usd: "1.32", when: { utc_days: [1, 2, 3, 4, 5], utc_start: "01:00", utc_end: "04:00" } }
+        - { component: input, usd: "1.32", when: { utc_days: [1, 2, 3, 4, 5], utc_start: "06:00", utc_end: "10:00" } }
+        - { component: output, usd: "1.98" }
+        - { component: output, usd: "3.96", when: { utc_days: [1, 2, 3, 4, 5], utc_start: "01:00", utc_end: "04:00" } }
+        - { component: output, usd: "3.96", when: { utc_days: [1, 2, 3, 4, 5], utc_start: "06:00", utc_end: "10:00" } }

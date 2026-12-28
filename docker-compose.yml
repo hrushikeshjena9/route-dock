@@ -1,0 +1,68 @@
+# Usage: npm run setup (or see docs/SELF_HOSTING.md), then docker compose up -d
+# Both ports are open only to this computer. Put a reverse proxy with TLS in front before you open them further.
+name: routedock
+
+x-server-env: &server-env
+  DATABASE_URL: postgresql://routedock:${POSTGRES_PASSWORD:?Run "npm run setup" first, or see docs/SELF_HOSTING.md}@db:5432/routedock
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: routedock
+      POSTGRES_DB: routedock
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes: ["db:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U routedock -d routedock"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build: { context: ., target: migrate }
+    environment: *server-env
+    depends_on:
+      db: { condition: service_healthy }
+
+  server:
+    build: { context: ., target: server }
+    restart: unless-stopped
+    environment:
+      <<: *server-env
+      ROUTEDOCK_MASTER_KEY: ${ROUTEDOCK_MASTER_KEY:?Run "npm run setup" first, or see docs/SELF_HOSTING.md}
+      ROUTEDOCK_MASTER_KEY_PREVIOUS: ${ROUTEDOCK_MASTER_KEY_PREVIOUS:-}
+      ROUTEDOCK_PUBLIC_URL: ${ROUTEDOCK_PUBLIC_URL:-http://localhost:3100}
+      ROUTEDOCK_GATEWAY_URL: ${ROUTEDOCK_GATEWAY_URL:-http://localhost:4100}
+      # Inside a container "localhost" is the container itself, so Ollama on this computer has another name.
+      ROUTEDOCK_ALLOWED_PRIVATE_HOSTS: ${ROUTEDOCK_DOCKER_PRIVATE_HOSTS:-host.docker.internal:11434}
+      ROUTEDOCK_REASONING_CACHE: ${ROUTEDOCK_REASONING_CACHE:-on}
+      ROUTEDOCK_CATALOG_OPENROUTER: ${ROUTEDOCK_CATALOG_OPENROUTER:-true}
+      ROUTEDOCK_TRUST_PROXY: ${ROUTEDOCK_TRUST_PROXY:-false}
+      ROUTEDOCK_SYNC_ON_START: ${ROUTEDOCK_SYNC_ON_START:-true}
+      ROUTEDOCK_LOG_LEVEL: ${ROUTEDOCK_LOG_LEVEL:-info}
+    # Answers that are still being written get 30 seconds to finish.
+    stop_grace_period: 40s
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["127.0.0.1:4100:4100"]
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  web:
+    build: { context: ., target: web }
+    restart: unless-stopped
+    environment:
+      ROUTEDOCK_SERVER_URL: http://server:4100
+    ports: ["127.0.0.1:3100:3100"]
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      server: { condition: service_healthy }
+
+volumes:
+  db:

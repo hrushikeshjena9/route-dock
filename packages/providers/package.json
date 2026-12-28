@@ -1,0 +1,9 @@
+{
+  "name": "@routedock/providers",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": { "@routedock/contracts": "*", "@routedock/core": "*", "zod": "4.6.7" }
+}

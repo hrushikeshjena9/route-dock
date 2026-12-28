@@ -1,0 +1,505 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated"
+  runtime      = "nodejs"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------- People ----------
+
+model User {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  email         String   @unique
+  name          String
+  emailVerified Boolean  @default(false)
+  image         String?
+  role          String   @default("user")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  sessions         Session[]
+  logins           Account[]
+  providerAccounts ProviderAccount[]
+  assignments      ModelAccountAssignment[]
+  apiKeys          APIKey[]
+  favorites        Favorite[]
+  recentModels     RecentModel[]
+  connections      HarnessConnection[]
+  usage            UsageRecord[]
+  requests         RequestLog[]
+}
+
+/// Better Auth session.
+model Session {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @db.Uuid
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// Better Auth login method. Provider credentials are in ProviderAccount.
+model Account {
+  id                    String    @id @default(uuid(7)) @db.Uuid
+  userId                String    @db.Uuid
+  accountId             String
+  providerId            String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+model Invite {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  email     String
+  role      String    @default("user")
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+}
+
+// ---------- Catalog ----------
+
+model Provider {
+  id             String   @id
+  name           String
+  docsUrl        String
+  statusUrl      String?
+  gatewaySupport Boolean
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  accounts     ProviderAccount[]
+  models       Model[]
+  healthChecks HealthCheck[]
+}
+
+model ModelFamily {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  key            String   @unique
+  popularityRank Int?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  models         Model[]
+}
+
+model Model {
+  id                   String    @id @default(uuid(7)) @db.Uuid
+  providerId           String
+  providerModelId      String
+  /// "global", or the id of the only user who may see it (local and fine-tuned models).
+  scope                String    @default("global")
+  familyId             String?   @db.Uuid
+  name                 String
+  description          String?
+  contextWindow        Int?
+  servingContextLength Int?
+  maxOutputTokens      Int?
+  inputModalities      String[] @default([])
+  outputModalities     String[] @default([])
+  lifecycle            String    @default("active")
+  retiresAt            DateTime?
+  releasedAt           DateTime?
+  apiFacts             Json      @default("{}")
+  /// Field name to { source, sourceUrl, verifiedAt, pinned }.
+  provenance           Json      @default("{}")
+  missedSyncs          Int       @default(0)
+  /// Current default prices, copied from ModelPricing so lists can be sorted by the database.
+  inputPrice           Decimal?  @db.Decimal(20, 10)
+  outputPrice          Decimal?  @db.Decimal(20, 10)
+  blendedPrice         Decimal?  @db.Decimal(20, 10)
+  popularityRank       Int?
+  lastSeenAt           DateTime  @default(now())
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  provider     Provider                 @relation(fields: [providerId], references: [id])
+  family       ModelFamily?             @relation(fields: [familyId], references: [id])
+  prices       ModelPricing[]
+  capabilities ModelCapability[]
+  aliases      ModelAlias[]
+  assignments  ModelAccountAssignment[]
+  access       AccountModel[]
+  favorites    Favorite[]
+  recent       RecentModel[]
+  connections  HarnessConnection[]
+  reviews      ModelReview[]
+
+  @@unique([providerId, providerModelId, scope])
+  @@index([familyId])
+  @@index([lifecycle])
+}
+
+model ModelAlias {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  providerId String
+  alias      String
+  modelId    String   @db.Uuid
+  createdAt  DateTime @default(now())
+  model      Model    @relation(fields: [modelId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, alias, modelId])
+}
+
+model ModelPricing {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  modelId       String    @db.Uuid
+  component     String
+  /// Null means the provider describes the price as variable.
+  amountUsd     Decimal?  @db.Decimal(20, 10)
+  unit          String
+  conditions    Json?
+  effectiveFrom DateTime  @default(now())
+  effectiveTo   DateTime?
+  source        String
+  sourceUrl     String?
+  verifiedAt    DateTime
+  createdAt     DateTime  @default(now())
+  model         Model     @relation(fields: [modelId], references: [id], onDelete: Cascade)
+
+  @@index([modelId, effectiveTo])
+}
+
+model ModelCapability {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  modelId    String   @db.Uuid
+  capability String
+  support    String
+  details    Json?
+  source     String
+  sourceUrl  String?
+  verifiedAt DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  model      Model    @relation(fields: [modelId], references: [id], onDelete: Cascade)
+
+  @@unique([modelId, capability])
+  @@index([capability, support])
+}
+
+model ModelReview {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  modelId       String?   @db.Uuid
+  providerId    String
+  field         String
+  reason        String
+  currentValue  Json?
+  proposedValue Json?
+  source        String
+  sourceUrl     String?
+  status        String    @default("open")
+  resolvedAt    DateTime?
+  resolvedBy    String?   @db.Uuid
+  createdAt     DateTime  @default(now())
+  model         Model?    @relation(fields: [modelId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+  @@index([modelId, field, status])
+}
+
+model SyncRun {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  source     String
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+  status     String    @default("running")
+  discovered Int       @default(0)
+  created    Int       @default(0)
+  updated    Int       @default(0)
+  queued     Int       @default(0)
+  skipped    Int       @default(0)
+  error      String?
+
+  @@index([source, startedAt])
+}
+
+// ---------- Connections ----------
+
+model ProviderAccount {
+  id            String    @id @default(uuid(7)) @db.Uuid
+  userId        String    @db.Uuid
+  providerId    String
+  label         String
+  ciphertext    Bytes?
+  nonce         Bytes?
+  authTag       Bytes?
+  keyVersion    String?
+  lastFour      String?
+  baseUrl       String?
+  contextLength Int?
+  isDefault     Boolean   @default(false)
+  status        String    @default("not_tested")
+  statusMessage String?
+  latencyMs     Int?
+  lastCheckedAt DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  user        User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  provider    Provider                 @relation(fields: [providerId], references: [id])
+  assignments ModelAccountAssignment[]
+  models      AccountModel[]
+  apiKeys     APIKey[]
+  connections HarnessConnection[]
+  checks      HealthCheck[]
+  states      ReasoningState[]
+
+  @@index([userId, providerId])
+}
+
+/// Models that an account's own key was able to list.
+model AccountModel {
+  accountId  String          @db.Uuid
+  modelId    String          @db.Uuid
+  lastSeenAt DateTime        @default(now())
+  account    ProviderAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  model      Model           @relation(fields: [modelId], references: [id], onDelete: Cascade)
+
+  @@id([accountId, modelId])
+  @@index([modelId])
+}
+
+model ModelAccountAssignment {
+  userId    String          @db.Uuid
+  modelId   String          @db.Uuid
+  accountId String          @db.Uuid
+  createdAt DateTime        @default(now())
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  model     Model           @relation(fields: [modelId], references: [id], onDelete: Cascade)
+  account   ProviderAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@id([userId, modelId])
+  @@index([accountId])
+}
+
+model APIKey {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  userId            String    @db.Uuid
+  name              String
+  prefix            String
+  digest            String    @unique
+  allowedModels     String[]
+  providerAccountId String?   @db.Uuid
+  requestsPerMinute Int?
+  monthlyBudgetUsd  Decimal?  @db.Decimal(14, 4)
+  expiresAt         DateTime?
+  revokedAt         DateTime?
+  lastUsedAt        DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account     ProviderAccount?   @relation(fields: [providerAccountId], references: [id], onDelete: SetNull)
+  connection  HarnessConnection?
+  requests    RequestLog[]
+  states      ReasoningState[]
+
+  @@index([userId])
+}
+
+model Harness {
+  id          String              @id
+  name        String
+  kind        String
+  lifecycle   String
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  adapters    HarnessAdapter[]
+  connections HarnessConnection[]
+}
+
+model HarnessAdapter {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  harnessId      String
+  version        String
+  supportLevel   String
+  manifest       Json
+  docsCheckedAt  DateTime
+  testedVersions String[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  harness        Harness  @relation(fields: [harnessId], references: [id], onDelete: Cascade)
+
+  @@unique([harnessId, version])
+}
+
+model HarnessConnection {
+  id                String    @id @default(uuid(7)) @db.Uuid
+  userId            String    @db.Uuid
+  harnessId         String
+  modelId           String    @db.Uuid
+  providerAccountId String?   @db.Uuid
+  apiKeyId          String?   @unique @db.Uuid
+  mode              String
+  platform          String
+  firstRequestAt    DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  user    User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  harness Harness          @relation(fields: [harnessId], references: [id])
+  model   Model            @relation(fields: [modelId], references: [id], onDelete: Cascade)
+  account ProviderAccount? @relation(fields: [providerAccountId], references: [id], onDelete: SetNull)
+  apiKey  APIKey?          @relation(fields: [apiKeyId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+}
+
+// ---------- Personal lists ----------
+
+model Favorite {
+  userId    String   @db.Uuid
+  modelId   String   @db.Uuid
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  model     Model    @relation(fields: [modelId], references: [id], onDelete: Cascade)
+
+  @@id([userId, modelId])
+}
+
+model RecentModel {
+  userId   String   @db.Uuid
+  modelId  String   @db.Uuid
+  viewedAt DateTime @default(now())
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  model    Model    @relation(fields: [modelId], references: [id], onDelete: Cascade)
+
+  @@id([userId, modelId])
+  @@index([userId, viewedAt])
+}
+
+// ---------- Activity ----------
+
+/// Metadata only. There is deliberately no column for prompts or answers.
+model RequestLog {
+  id               String   @id @db.Uuid
+  userId           String   @db.Uuid
+  apiKeyId         String?  @db.Uuid
+  modelId          String?  @db.Uuid
+  modelLabel       String
+  providerId       String
+  route            String
+  status           Int
+  errorCode        String?
+  latencyMs        Int
+  firstTokenMs     Int?
+  inputTokens      Int?
+  outputTokens     Int?
+  cachedTokens     Int?
+  cacheWriteTokens Int?
+  reasoningTokens  Int?
+  estimatedCostUsd Decimal? @db.Decimal(20, 10)
+  createdAt        DateTime @default(now())
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  apiKey           APIKey?  @relation(fields: [apiKeyId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([apiKeyId, createdAt])
+  @@index([createdAt])
+  @@index([providerId, createdAt])
+}
+
+/// Daily totals, kept after request logs expire.
+model UsageRecord {
+  id               String   @id @default(uuid(7)) @db.Uuid
+  userId           String   @db.Uuid
+  day              DateTime @db.Date
+  modelLabel       String
+  providerId       String
+  /// The key's id, or "session" for the playground. Kept as text so totals survive key deletion.
+  keyRef           String
+  requests         Int      @default(0)
+  errors           Int      @default(0)
+  inputTokens      BigInt   @default(0)
+  outputTokens     BigInt   @default(0)
+  estimatedCostUsd Decimal  @default(0) @db.Decimal(20, 10)
+  unpricedRequests Int      @default(0)
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, day, modelLabel, keyRef])
+  @@index([keyRef, day])
+}
+
+model HealthCheck {
+  id                String           @id @default(uuid(7)) @db.Uuid
+  providerId        String
+  providerAccountId String?          @db.Uuid
+  /// status_page, catalog, or account.
+  kind              String
+  result            String
+  detail            String?
+  latencyMs         Int?
+  checkedAt         DateTime         @default(now())
+  provider          Provider         @relation(fields: [providerId], references: [id])
+  account           ProviderAccount? @relation(fields: [providerAccountId], references: [id], onDelete: Cascade)
+
+  @@index([providerId, checkedAt])
+  @@index([checkedAt])
+}
+
+/// Encrypted data a provider needs on the next turn. Expires quickly.
+model ReasoningState {
+  id         String          @id @default(uuid(7)) @db.Uuid
+  apiKeyId   String          @db.Uuid
+  accountId  String          @db.Uuid
+  lookup     String
+  ciphertext Bytes
+  nonce      Bytes
+  authTag    Bytes
+  keyVersion String
+  expiresAt  DateTime
+  createdAt  DateTime        @default(now())
+  apiKey     APIKey          @relation(fields: [apiKeyId], references: [id], onDelete: Cascade)
+  account    ProviderAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@unique([apiKeyId, lookup])
+  @@index([expiresAt])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String?  @db.Uuid
+  action    String
+  target    String?
+  detail    Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}

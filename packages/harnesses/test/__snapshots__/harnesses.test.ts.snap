@@ -1,0 +1,422 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`aider > matches its snapshot 1`] = `
+{
+  "fields": [],
+  "files": [
+    {
+      "content": "model: openai/openai/example-1
+openai-api-base: http://localhost:4100/v1
+",
+      "path": ".aider.conf.yml",
+    },
+  ],
+}
+`;
+
+exports[`autogen > matches its snapshot 1`] = `
+{
+  "fields": [],
+  "files": [
+    {
+      "content": "import asyncio
+import os
+
+from autogen_core.models import UserMessage
+from autogen_ext.models.openai import OpenAIChatCompletionClient
+
+client = OpenAIChatCompletionClient(
+    model="openai/example-1",
+    base_url="http://localhost:4100/v1",
+    api_key=os.environ["ROUTEDOCK_API_KEY"],
+    # AutoGen needs this for models it does not know. False means unsupported or not confirmed.
+    model_info={
+        "vision": True,
+        "function_calling": True,
+        "json_output": True,
+        "structured_output": True,
+        "family": "unknown",
+    },
+)
+
+if __name__ == "__main__":
+    message = UserMessage(content="Reply with one short sentence.", source="user")
+    print(asyncio.run(client.create([message])).content)
+",
+      "path": "routedock_autogen.py",
+    },
+  ],
+}
+`;
+
+exports[`claude-code > matches its snapshot 1`] = `
+{
+  "fields": [],
+  "files": [
+    {
+      "content": "{
+  "env": {
+    "ANTHROPIC_BASE_URL": "http://localhost:4100",
+    "ANTHROPIC_MODEL": "claude-example"
+  }
+}
+",
+      "path": "~/.claude/settings.json",
+    },
+  ],
+}
+`;
+
+exports[`cline > matches its snapshot 1`] = `
+{
+  "fields": [
+    {
+      "label": "API Provider",
+      "value": "OpenAI Compatible",
+    },
+    {
+      "label": "Base URL",
+      "value": "http://localhost:4100/v1",
+    },
+    {
+      "label": "Model ID",
+      "value": "openai/example-1",
+    },
+    {
+      "label": "Context Window Size",
+      "value": "200000",
+    },
+    {
+      "label": "Max Output Tokens",
+      "value": "32000",
+    },
+  ],
+  "files": [],
+}
+`;
+
+exports[`codex > matches its snapshot 1`] = `
+{
+  "fields": [],
+  "files": [
+    {
+      "content": "model = "example-1"
+model_provider = "routedock"
+
+[model_providers.routedock]
+name = "RouteDock"
+base_url = "http://localhost:4100/v1"
+wire_api = "responses"
+env_key = "ROUTEDOCK_API_KEY"
+",
+      "path": "~/.codex/config.toml",
+    },
+  ],
+}
+`;
+
+exports[`continue > matches its snapshot 1`] = `
+{
+  "fields": [],
+  "files": [
+    {
+      "content": "name: RouteDock
+version: 0.0.1
+schema: v1
+models:
+  - name: Example 1
+    provider: openai
+    model: openai/example-1
+    apiBase: http://localhost:4100/v1
+    apiKey: \${{ secrets.ROUTEDOCK_API_KEY }}
+    useResponsesApi: false
+    roles:
+      - chat
+      - edit
+      - apply
+    capabilities:
+      - tool_use
+      - image_input
+    defaultCompletionOptions:
+      contextLength: 200000
+",
+      "path": "~/.continue/config.yaml",
+    },
+  ],
+}
+`;
+
+exports[`crewai > matches its snapshot 1`] = `
+{
+  "fields": [],
+  "files": [
+    {
+      "content": "import os
+
+from crewai import LLM
+
+llm = LLM(
+    # CrewAI removes the first "openai/" before sending the request.
+    model="openai/openai/example-1",
+    custom_openai=True,
+    base_url="http://localhost:4100/v1",
+    api_key=os.environ["ROUTEDOCK_API_KEY"],
+)
+
+if __name__ == "__main__":
+    print(llm.call("Reply with one short sentence."))
+",
+      "path": "routedock_crewai.py",
+    },
+  ],
+}
+`;
+
+exports[`grok-build-cli > matches its snapshot 1`] = `
+{
+  "fields": [],
+  "files": [
+    {
+      "content": "[models]
+default = "routedock"
+
+[model.routedock]
+model = "openai/example-1"
+name = "Example 1"
+base_url = "http://localhost:4100/v1"
+env_key = "ROUTEDOCK_API_KEY"
+api_backend = "chat_completions"
+context_window = 200000
+",
+      "path": "~/.grok/config.toml",
+    },
+  ],
+}
+`;
+
+exports[`grok-build-desktop > matches its snapshot 1`] = `
+{
+  "fields": [
+    {
+      "label": "Override OpenAI Base URL",
+      "value": "https://dock.example.com/v1",
+    },
+    {
+      "label": "Custom model",
+      "value": "openai/example-1",
+    },
+  ],
+  "files": [],
+}
+`;
+
+exports[`langchain > matches its snapshot 1`] = `
+{
+  "fields": [],
+  "files": [
+    {
+      "content": "import os
+
+from langchain_openai import ChatOpenAI
+
+llm = ChatOpenAI(
+    model="openai/example-1",
+    base_url="http://localhost:4100/v1",
+    api_key=os.environ["ROUTEDOCK_API_KEY"],
+    # Without this, some model names are sent to a different API.
+    use_responses_api=False,
+    stream_usage=True,
+)
+
+if __name__ == "__main__":
+    print(llm.invoke("Reply with one short sentence.").content)
+",
+      "path": "routedock_langchain.py",
+    },
+  ],
+}
+`;
+
+exports[`litellm > matches its snapshot 1`] = `
+{
+  "fields": [],
+  "files": [
+    {
+      "content": "model_list:
+  - model_name: example-1
+    litellm_params:
+      model: openai/openai/example-1
+      api_base: http://localhost:4100/v1
+      api_key: os.environ/ROUTEDOCK_API_KEY
+    model_info:
+      mode: chat
+",
+      "path": "litellm_config.yaml",
+    },
+  ],
+}
+`;
+
+exports[`llamaindex > matches its snapshot 1`] = `
+{
+  "fields": [],
+  "files": [
+    {
+      "content": "import os
+
+from llama_index.llms.openai_like import OpenAILike
+
+llm = OpenAILike(
+    model="openai/example-1",
+    api_base="http://localhost:4100/v1",
+    api_key=os.environ["ROUTEDOCK_API_KEY"],
+    is_chat_model=True,
+    is_function_calling_model=True,
+    context_window=200000,
+)
+
+if __name__ == "__main__":
+    print(llm.complete("Reply with one short sentence."))
+",
+      "path": "routedock_llamaindex.py",
+    },
+  ],
+}
+`;
+
+exports[`microsoft-agent-framework > matches its snapshot 1`] = `
+{
+  "fields": [],
+  "files": [
+    {
+      "content": "import asyncio
+import os
+
+from agent_framework import Agent
+from agent_framework.openai import OpenAIChatCompletionClient
+
+client = OpenAIChatCompletionClient(
+    model="openai/example-1",
+    base_url="http://localhost:4100/v1",
+    api_key=os.environ["ROUTEDOCK_API_KEY"],
+)
+
+if __name__ == "__main__":
+    agent = Agent(client=client, instructions="You are helpful.")
+    print(asyncio.run(agent.run("Reply with one short sentence.")))
+",
+      "path": "routedock_agent.py",
+    },
+  ],
+}
+`;
+
+exports[`opencode > matches its snapshot 1`] = `
+{
+  "fields": [],
+  "files": [
+    {
+      "content": "{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "routedock/example-1",
+  "providers": {
+    "routedock": {
+      "name": "RouteDock",
+      "env": [
+        "ROUTEDOCK_API_KEY"
+      ],
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://localhost:4100/v1"
+      },
+      "models": {
+        "example-1": {
+          "modelID": "openai/example-1",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 200000,
+            "output": 32000
+          }
+        }
+      }
+    }
+  }
+}
+",
+      "path": "~/.config/opencode/opencode.json",
+    },
+  ],
+}
+`;
+
+exports[`vercel-ai-sdk > matches its snapshot 1`] = `
+{
+  "fields": [],
+  "files": [
+    {
+      "content": "import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
+import { generateText } from "ai";
+
+export const routedock = createOpenAICompatible({
+  name: "routedock",
+  baseURL: "http://localhost:4100/v1",
+  apiKey: process.env["ROUTEDOCK_API_KEY"],
+  includeUsage: true,
+  supportsStructuredOutputs: true,
+});
+
+const { text } = await generateText({
+  model: routedock("openai/example-1"),
+  prompt: "Reply with one short sentence.",
+});
+console.log(text);
+",
+      "path": "routedock.mts",
+    },
+  ],
+}
+`;
+
+exports[`zed > matches its snapshot 1`] = `
+{
+  "fields": [],
+  "files": [
+    {
+      "content": "{
+  "language_models": {
+    "openai_compatible": {
+      "routedock": {
+        "api_url": "http://localhost:4100/v1",
+        "available_models": [
+          {
+            "name": "openai/example-1",
+            "display_name": "Example 1",
+            "max_tokens": 200000,
+            "max_output_tokens": 32000,
+            "capabilities": {
+              "tools": true,
+              "images": true,
+              "parallel_tool_calls": false,
+              "prompt_cache_key": false
+            }
+          }
+        ]
+      }
+    }
+  }
+}
+",
+      "path": "~/.config/zed/settings.json",
+    },
+  ],
+}
+`;

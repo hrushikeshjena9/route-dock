@@ -1,0 +1,9 @@
+{
+  "name": "@routedock/harnesses",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": { "@routedock/contracts": "*", "smol-toml": "^1.4.0", "yaml": "^2.8.0" }
+}

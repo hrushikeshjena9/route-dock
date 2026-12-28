@@ -1,0 +1,158 @@
+<main id="main">
+<div class="stage">
+<div class="view" aria-hidden="true"><canvas></canvas></div>
+<nav class="rail" aria-label="Steps"><a href="#before"><span>Before you start</span></a><a href="#install"><span>Install and start</span></a><a href="#account"><span>Create your account</span></a><a href="#provider"><span>Connect a provider</span></a><a href="#model"><span>Find a model</span></a><a href="#tool"><span>Connect your tool</span></a><a href="#work"><span>Work as usual</span></a></nav>
+<div class="steps">
+<section class="step hero" data-step>
+<div class="pin"><div class="lead">
+<h1>AI models for the tools you already use</h1>
+<p>RouteDock runs on your own computer. Two commands and it is ready. Scroll to see how you use it.</p>
+<p class="go"><a class="button" href="#install">Install RouteDock</a><a class="quiet" href="#docs">Go to the guides</a></p>
+</div></div>
+</section>
+
+<section class="step" data-step><i class="stop" id="before"></i>
+<div class="pin"><div class="sheet">
+<h2>Before you start</h2>
+<p>Install these two programs once:</p>
+<dl class="needs">
+<div><dt>Node.js 24 or newer</dt><dd>Get it from <a href="https://nodejs.org" rel="noopener">nodejs.org</a>.</dd></div>
+<div><dt>PostgreSQL 16 or newer</dt><dd>On a Mac with Homebrew:</dd></div>
+</dl>
+<cmd>brew install postgresql@18</cmd>
+<p class="note">RouteDock was tried on macOS. On Windows, use <a href="#docker">Docker</a> instead.</p>
+</div></div>
+</section>
+
+<section class="step" data-step><i class="stop" id="install"></i>
+<div class="pin"><div class="sheet">
+<h2><b>1</b>Install and start</h2>
+<p>Open a terminal and install RouteDock:</p>
+<cmd>npm i -g routedock</cmd>
+<p>Then start it:</p>
+<cmd>routedock start</cmd>
+<p>It starts in a few seconds, with its own private database.</p>
+<p class="result"><span>You see</span><samp>RouteDock is running: http://localhost:3100</samp></p>
+</div></div>
+</section>
+
+<section class="step" data-step><i class="stop" id="account"></i>
+<div class="pin"><div class="sheet">
+<h2><b>2</b>Create your account</h2>
+<p>The terminal also shows a link. It works once. Open it in your browser, then enter your name, email address and a password.</p>
+<p class="result"><span>You see</span><samp>Create the first administrator here: http://localhost:3100/setup?token=…</samp></p>
+<p class="note">The account exists only on your computer. After this, you sign in at <code>http://localhost:3100</code>.</p>
+</div></div>
+</section>
+
+<section class="step" data-step><i class="stop" id="provider"></i>
+<div class="pin"><div class="sheet">
+<h2><b>3</b>Connect a provider</h2>
+<p>Open <strong>Providers</strong> and choose <strong>Connect provider</strong>. Paste your API key from OpenAI, Anthropic, Google Gemini, DeepSeek or Groq, or connect Ollama on your own computer.</p>
+<p>RouteDock tests the connection without using tokens. Your key is encrypted and never shown again.</p>
+<p class="note">The provider bills you directly. RouteDock adds no charge. <a href="providers.html">More about providers</a></p>
+</div></div>
+</section>
+
+<section class="step" data-step><i class="stop" id="model"></i>
+<div class="pin"><div class="sheet">
+<h2><b>4</b>Find a model</h2>
+<p>Open <strong>Models</strong>. Filter by price, context window and what a model can do, and compare up to four side by side.</p>
+<p>Every value names its source. When nobody states a value, you see “Unknown”, never a guess.</p>
+<p class="note">Want to try one first? Send it a prompt in the <strong>Playground</strong>. <a href="models.html">More about models</a></p>
+</div></div>
+</section>
+
+<section class="step" data-step><i class="stop" id="tool"></i>
+<div class="pin"><div class="sheet">
+<h2><b>5</b>Connect your tool</h2>
+<p>Open <strong>Harness Hub</strong> and pick your coding tool, such as OpenCode, Zed or Aider. Choose the model.</p>
+<p>RouteDock checks that they work together and writes the configuration. You copy it into your tool. RouteDock never changes your files.</p>
+<p class="note">You also get a key for this one connection. Copy it at once, because it is shown only then. <a href="harnesses.html">More about tools</a></p>
+</div></div>
+</section>
+
+<section class="step" data-step><i class="stop" id="work"></i>
+<div class="pin"><div class="sheet">
+<h2>Now work as usual</h2>
+<ol class="route">
+<li>Your tool sends its request to RouteDock.</li>
+<li>RouteDock passes it on with your provider key.</li>
+<li>The answer comes back into your tool.</li>
+</ol>
+<p><strong>Overview</strong> shows your requests, tokens and the estimated cost. Prompts and answers are never stored.</p>
+<p><a href="start.html">Read the getting started guide</a></p>
+</div></div>
+</section>
+</div>
+</div>
+
+<div class="after">
+<!--video--><section class="film" id="video"><div>
+<h2>See it in use</h2>
+<p>A two-minute walkthrough, from connecting a provider to connecting a coding tool. It has captions and no sound.</p>
+<video controls preload="none" playsinline poster="assets/poster.jpg" src="assets/walkthrough.mp4" aria-label="RouteDock walkthrough"></video>
+</div></section><!--/video-->
+
+<section class="gains" id="features">
+<h2>One place for models, keys and tools</h2>
+<div class="gain">
+<figure><img src="assets/models.png" width="1440" height="900" loading="lazy" decoding="async" alt="The Models page of RouteDock with filters for price, context and capabilities, and a table of AI models"></figure>
+<div><h3>Compare AI models by price and limits</h3>
+<p>Search the models of twelve providers. Filter by price per million tokens, context window, vision, tool calling and more.</p>
+<p>Prices and limits show their source and date, so you know what is confirmed.</p>
+<p><a href="models.html">How model data works</a></p></div>
+</div>
+<div class="gain">
+<figure><img src="assets/connect.png" width="1440" height="900" loading="lazy" decoding="async" alt="The Connect a harness page of RouteDock, linking OpenCode through the gateway to a local model in Ollama"></figure>
+<div><h3>Get a ready configuration for your coding tool</h3>
+<p>Claude Code, OpenAI Codex CLI, OpenCode, Zed, Aider, LangChain and others. RouteDock checks the combination first, then writes what you need to copy.</p>
+<p><a href="support.html">See every tool and provider</a></p></div>
+</div>
+<dl class="facts">
+<div><dt>Your own keys</dt><dd>They are encrypted on your computer. Your tools get separate keys that you can limit or revoke.</dd></div>
+<div><dt>One gateway</dt><dd>An OpenAI-compatible API with streaming and tool calling for six providers. <a href="api.html">Use the API</a></dd></div>
+<div><dt>No extra cost</dt><dd>RouteDock is free and open source. You pay only your provider, or nothing with Ollama.</dd></div>
+</dl>
+</section>
+
+<section class="again" id="again"><div>
+<div><h2>Stop it, and start it again</h2>
+<p>Press Ctrl+C in the terminal to stop RouteDock. This starts it again. To update, run <code>npm i -g routedock</code> first.</p>
+<cmd>routedock start</cmd>
+<p><a href="commands.html">A few more commands</a></p></div>
+<div class="term" role="img" aria-label="Terminal output of routedock start, ending with: RouteDock is running at http://localhost:3100"><pre><b>routedock start</b>
+
+Starting the database ... <i>done (1 s)</i>
+Checking your data ... <i>done (1 s)</i>
+Starting RouteDock ...
+
+RouteDock is running: <u>http://localhost:3100</u>
+Press Ctrl+C to stop it.</pre></div>
+</div></section>
+
+<section class="band" id="problems">
+<div><h2>If something does not work</h2>
+<p><a href="self-hosting.html#when-something-does-not-work">More problems and checks</a></p></div>
+<dl class="fixes">
+<div><dt>“RouteDock is already running”</dt><dd>Open the address it names. To restart it, press Ctrl+C in the terminal where it runs, then run <code>routedock start</code> again.</dd></div>
+<div><dt>“Port 3100 is used by another program”</dt><dd>Open the settings file that the message names and change the two settings in it.</dd></div>
+<div><dt>“command not found”, or npm has no permission</dt><dd>Install it without <code>-g</code> and start it in the same folder with <code>npx routedock start</code>.</dd></div>
+<div><dt>“PostgreSQL was not found”</dt><dd>Install it as shown under “Before you start”.</dd></div>
+<div><dt>Your tool gets no answer</dt><dd>Restart the tool, and check that its key is set in the same terminal. <a href="harnesses.html#if-nothing-arrives">What else to check</a></dd></div>
+</dl>
+</section>
+
+<section class="band" id="docker">
+<div><h2>With Docker instead</h2>
+<p>Docker brings its own database, so you do not install PostgreSQL. Run these in the folder with the source code. The last command shows the link for your account.</p>
+<p class="note">This way has not been tried yet. Without Node.js, <a href="self-hosting.html#create-env-without-nodejs">create the settings by hand</a> instead of running the first command.</p></div>
+<div><cmd>npm run setup</cmd><cmd>docker compose up -d --build</cmd><cmd>docker compose logs server</cmd></div>
+</section>
+
+<section class="library" id="docs">
+<h2>All guides</h2>
+<!--docs-->
+</section>
+</div>
+</main>

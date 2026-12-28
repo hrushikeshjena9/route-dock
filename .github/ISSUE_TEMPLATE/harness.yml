@@ -1,0 +1,20 @@
+name: Harness result
+description: Report that a generated configuration works or does not work
+labels: [harness]
+body:
+  - type: input
+    id: harness
+    attributes: { label: Harness and exact version }
+    validations: { required: true }
+  - type: input
+    id: model
+    attributes: { label: Provider, model and route, placeholder: "Which model, and through RouteDock or directly" }
+    validations: { required: true }
+  - type: checkboxes
+    id: works
+    attributes:
+      label: What worked
+      options: [{ label: It starts and answers }, { label: It streams }, { label: It calls tools }, { label: It continues after a tool result }]
+  - type: textarea
+    id: notes
+    attributes: { label: Changes you had to make, description: "Paste the changed configuration without your key." }

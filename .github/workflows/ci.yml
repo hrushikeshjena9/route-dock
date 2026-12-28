@@ -1,0 +1,64 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run db:generate
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:unit
+      - run: npm run catalog:check
+      - run: npm run site:build
+
+  # No provider account is needed. Every provider is a local mock.
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env: { POSTGRES_USER: routedock, POSTGRES_PASSWORD: ci, POSTGRES_DB: routedock_test }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U routedock" --health-interval 5s --health-retries 20
+    env:
+      ROUTEDOCK_TEST_DATABASE_URL: postgresql://routedock:ci@127.0.0.1:5432/routedock_test
+      ROUTEDOCK_E2E_DATABASE_URL: postgresql://routedock:ci@127.0.0.1:5432/routedock_e2e
+      PGPASSWORD: ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - run: npm run pack:npm -- --built
+      - run: npm run test:integration
+      - run: psql -h 127.0.0.1 -U routedock -d routedock_test -c "CREATE DATABASE routedock_e2e"
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: failure()
+        with: { name: browser-tests, path: test-results/browser, retention-days: 7 }
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with: { persist-credentials: false }
+      - name: Create settings for this run
+        run: printf 'ROUTEDOCK_MASTER_KEY=%s\nPOSTGRES_PASSWORD=%s\n' "$(openssl rand -base64 32)" "$(openssl rand -hex 24)" > .env
+      - run: docker compose up -d --build --wait --wait-timeout 180 server web
+      - run: curl --fail --silent --show-error http://localhost:4100/readyz
+      - run: curl --fail --silent --show-error --location http://localhost:3100/ | grep -q RouteDock
+      - if: failure()
+        run: docker compose logs

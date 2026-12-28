@@ -1,0 +1,4 @@
+provider: gemini
+text_models:
+  capabilities:
+    streaming: { value: supported, source: "https://ai.google.dev/api/generate-content", verified_at: 2026-12-26 }

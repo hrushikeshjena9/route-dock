@@ -1,0 +1,11 @@
+provider: anthropic
+text_models:
+  capabilities:
+    streaming: { value: supported, source: "https://platform.claude.com/docs/en/build-with-claude/streaming", verified_at: 2026-12-26 }
+models:
+  - id: claude-opus-5-6
+    capabilities:
+      coding: { value: supported, source: "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model", verified_at: 2026-12-26 }
+  - id: claude-sonnet-5-6
+    capabilities:
+      coding: { value: supported, source: "https://platform.claude.com/docs/en/about-claude/models/choosing-a-model", verified_at: 2026-12-26 }

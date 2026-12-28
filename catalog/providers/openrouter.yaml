@@ -1,0 +1,4 @@
+provider: openrouter
+text_models:
+  capabilities:
+    streaming: { value: supported, source: "https://openrouter.ai/docs/api_reference/streaming", verified_at: 2026-12-26 }

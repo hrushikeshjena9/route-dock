@@ -1,0 +1,8 @@
+provider: mistral
+models:
+  - id: mistral-large-latest
+    capabilities:
+      coding: { value: supported, source: "https://docs.mistral.ai/models", verified_at: 2026-12-26 }
+  - id: mistral-small-latest
+    capabilities:
+      coding: { value: supported, source: "https://docs.mistral.ai/models", verified_at: 2026-12-26 }

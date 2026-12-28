@@ -1,0 +1,26 @@
+{
+  "name": "@routedock/server",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file=../../.env src/main.ts",
+    "start": "node dist/main.mjs",
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@routedock/contracts": "*",
+    "@routedock/core": "*",
+    "@routedock/crypto": "*",
+    "@routedock/db": "*",
+    "@routedock/harnesses": "*",
+    "@routedock/providers": "*",
+    "@routedock/registry": "*",
+    "better-auth": "1.7.32",
+    "fastify": "5.12.10",
+    "undici": "8.14.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": { "@routedock/mock-providers": "*" }
+}

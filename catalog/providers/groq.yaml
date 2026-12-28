@@ -1,0 +1,4 @@
+provider: groq
+text_models:
+  capabilities:
+    streaming: { value: supported, source: "https://console.groq.com/docs/api-reference", verified_at: 2026-12-26 }

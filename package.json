@@ -1,0 +1,56 @@
+{
+  "name": "routedock",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Self-hosted workspace for finding AI models and connecting them to coding tools and agent frameworks.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "db:start": "node scripts/dev-db.mjs start",
+    "db:stop": "node scripts/dev-db.mjs stop",
+    "setup": "node scripts/setup-env.mjs",
+    "db:generate": "npm run generate -w @routedock/db",
+    "db:migrate": "npm run migrate -w @routedock/db",
+    "dev": "node scripts/dev.mjs",
+    "dev:server": "npm run dev -w @routedock/server",
+    "dev:web": "npm run dev -w @routedock/web",
+    "build": "npm run db:generate && npm run build -w @routedock/server && npm run build -w @routedock/web",
+    "start": "node scripts/start.mjs",
+    "start:server": "node --env-file=.env --enable-source-maps apps/server/dist/main.mjs",
+    "start:web": "node scripts/start-web.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit && npm run typecheck -w @routedock/web",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:live": "vitest run --project live",
+    "test:e2e": "playwright test",
+    "catalog:check": "tsx apps/server/src/cli.ts catalog check",
+    "catalog:sync": "tsx --env-file=.env apps/server/src/cli.ts sync",
+    "keys:rotate": "tsx --env-file=.env apps/server/src/cli.ts keys rotate",
+    "pack:npm": "node npm/pack.mjs",
+    "site:build": "node website/build.mjs",
+    "site": "node website/build.mjs && node website/serve.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "micromark": "^4.0.3",
+    "micromark-extension-gfm": "^3.0.0",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vitest": "^5.1.2"
+  }
+}
