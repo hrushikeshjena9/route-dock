@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Targets: migrate (runs once and exits), server, web.
 
-FROM node:24-trixie-slim AS manifests
+FROM node:26-trixie-slim AS manifests
 WORKDIR /app
 COPY package.json package-lock.json .npmrc ./
 COPY apps/server/package.json apps/server/
@@ -30,7 +30,7 @@ CMD ["npm", "run", "db:migrate"]
 FROM manifests AS server-modules
 RUN npm ci --omit=dev --omit=peer --omit=optional --workspace @routedock/server
 
-FROM node:24-trixie-slim AS server
+FROM node:26-trixie-slim AS server
 WORKDIR /app
 ENV NODE_ENV=production ROUTEDOCK_HOST=0.0.0.0 ROUTEDOCK_CATALOG_DIR=/app/catalog/providers
 COPY --from=server-modules /app/node_modules ./node_modules
@@ -42,7 +42,7 @@ EXPOSE 4100
 HEALTHCHECK --interval=15s --timeout=4s --start-period=20s CMD ["node", "-e", "fetch('http://127.0.0.1:4100/readyz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
 CMD ["node", "--enable-source-maps", "apps/server/dist/main.mjs"]
 
-FROM node:24-trixie-slim AS web
+FROM node:26-trixie-slim AS web
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3100
 COPY --from=build /app/apps/web/.next/standalone ./
